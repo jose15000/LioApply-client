@@ -7,9 +7,9 @@ import { ThemeProvider } from "next-themes";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "StreamLine - Streamline Your Workflow",
+  title: "LioApply",
   description:
-    "Boost productivity, reduce overhead, and focus on what matters most with our all-in-one platform.",
+    "LioApply",
 };
 
 export default function RootLayout({
