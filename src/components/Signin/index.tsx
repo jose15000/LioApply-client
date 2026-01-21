@@ -17,43 +17,87 @@ import Google from "@/public/svg/google";
 import { SigninButton } from "../SiginButton";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { loginSchema, type LoginFormData } from "@/schemas";
+import { PlansModal } from "@/components/PlansModal";
 
-export default function LoginPage() {
+type props = {
+  isLogin: boolean;
+}
+
+async function checkStatus(authToken: string): Promise<boolean> {
+  try {
+    const url = `${process.env.NEXT_PUBLIC_BACKEND_URL}/account-status/active?authToken=${authToken}`;
+    console.log("🔍 Fetching status from:", url);
+
+    const response = await fetch(url);
+    const data = await response.json();
+    return data.active ?? false;
+  } catch (error) {
+
+    return false;
+  }
+}
+
+export default function LoginPage({ isLogin }: props) {
   const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+  const [showPlansModal, setShowPlansModal] = useState(false);
+  const [userEmail, setUserEmail] = useState("");
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError("");
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<LoginFormData>({
+    resolver: zodResolver(loginSchema),
+  });
+
+  const onSubmit = async (data: LoginFormData) => {
     setIsLoading(true);
 
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/auth/login`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email, password }),
-        credentials: 'include'
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({ message: "Login failed" }));
-        throw new Error(errorData.message || "Invalid credentials");
+      if (!process.env.NEXT_PUBLIC_BACKEND_URL) {
+        throw new Error('Backend URL not configured');
       }
 
-      const data = await response.json();
-      console.log("✅ Login successful:", data);
+      // Determine endpoint based on isLogin
+      const endpoint = isLogin ? '/auth/login' : '/auth/signUp';
+      const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}${endpoint}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+        credentials: 'include',
+      });
 
-      // Redirecionar para a página inicial ou dashboard
-      router.push("/");
+      const responseData = await response.json();
+      console.log('Response:', responseData, 'status:', response.status);
+
+      if (!response.ok) {
+        throw new Error(responseData.message || (isLogin ? 'Erro ao fazer login' : 'Erro ao criar conta'));
+      }
+
+      router.push('/editcv')
+
+      // For signup, check account status
+      if (!isLogin) {
+        const isActive = await checkStatus(data.email);
+        if (!isActive) {
+          setUserEmail(data.email);
+          setShowPlansModal(true);
+          return;
+        }
+      }
+
 
     } catch (error) {
       console.error("❌ Login error:", error);
       setError(error instanceof Error ? error.message : "An error occurred during login");
+      console.error('Login error caught:', error);
     } finally {
       setIsLoading(false);
     }
@@ -65,15 +109,15 @@ export default function LoginPage() {
         <div className="text-center">
           <h2 className="text-3xl font-bold tracking-tight">Welcome back</h2>
           <p className="mt-2 text-sm text-gray-600">
-            Sign in to your account to continue
+            {isLogin ? "Sign in to your account to continue" : "Sign up to create an account"}
           </p>
         </div>
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-xl">Sign in</CardTitle>
+            <CardTitle className="text-xl">{isLogin ? "Sign in" : "Sign up"}</CardTitle>
             <CardDescription>
-              Enter your credentials below to sign in
+              {isLogin ? "Enter your credentials below to sign in" : "Enter your credentials below to sign up"}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -82,37 +126,44 @@ export default function LoginPage() {
                 {error}
               </div>
             )}
-            <form onSubmit={handleLogin} className="space-y-4">
+            <form onSubmit={handleSubmit(onSubmit, (errors) => console.error("Validation Errors:", errors))} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
                 <Input
                   id="email"
                   type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  {...register("email")}
                   placeholder="name@example.com"
-                  required
                   disabled={isLoading}
                 />
+                {errors.email && (
+                  <p className="text-sm text-red-500">{errors.email.message}</p>
+                )}
               </div>
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <Label htmlFor="password">Password</Label>
-                  <Link
-                    href="/forgot-password"
-                    className="text-xs text-gray-500 hover:text-gray-700"
-                  >
-                    Forgot password?
-                  </Link>
+
+                  {isLogin ? (
+                    <Link
+                      href="/forgot-password"
+                      className="text-xs text-gray-500 hover:text-gray-700"
+                    >
+                      Forgot password?
+                    </Link>
+                  ) : (
+                    <></>
+                  )}
                 </div>
                 <Input
                   id="password"
                   type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
+                  {...register("password")}
                   disabled={isLoading}
                 />
+                {errors.password && (
+                  <p className="text-sm text-red-500">{errors.password.message}</p>
+                )}
               </div>
               <Button type="submit" className="w-full" disabled={isLoading}>
                 {isLoading ? (
@@ -156,6 +207,11 @@ export default function LoginPage() {
           </CardFooter>
         </Card>
       </div>
+
+      <PlansModal
+        isOpen={showPlansModal}
+        onClose={() => setShowPlansModal(false)}
+      />
     </div>
   );
 }

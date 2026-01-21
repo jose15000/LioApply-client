@@ -1,9 +1,9 @@
 import SigninForm from "@/components/Signin";
 
-export default function Signin() {
+export default function Login() {
   return (
     <div>
-      <SigninForm />
+      <SigninForm isLogin={true} />
     </div>
   );
 }
