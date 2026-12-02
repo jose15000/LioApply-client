@@ -1,0 +1,189 @@
+@import "tailwindcss";
+
+@theme inline {
+  /* Brand Palette — LioApply Design System v0.1 (flat, zero gradients, 0px technical radii) */
+  --color-abyss: #050B1F;
+  --color-deep: #070F33;
+  --color-navy: #0B1F5C;
+  --color-navy-surface: #0A153D;
+  --color-navy-elevated: #0E1D52;
+  --color-cobalt: #2450E6;
+  --color-cobalt-hover: #2E5CF5;
+  --color-sky: #8DB8FF;
+  --color-sky-soft: #D5E1FF;
+  --color-sky-muted: #9AA8D6;
+  --color-mint: #5CF2C4;
+  --color-mint-ink: #04261D;
+  --color-paper: #F3F6FF;
+
+  /* Semantic tokens */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+
+  /* Typography */
+  --font-display: "Bricolage Grotesque", sans-serif;
+  --font-sans: "Instrument Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Radii — technical 0px */
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+}
+
+:root,
+.dark {
+  --radius: 0px;
+  --background: #050B1F;
+  --foreground: #FFFFFF;
+  --card: #0A153D;
+  --card-foreground: #FFFFFF;
+  --primary: #2450E6;
+  --primary-foreground: #FFFFFF;
+  --secondary: #0B1F5C;
+  --secondary-foreground: #E8EEFF;
+  --muted: #0A153D;
+  --muted-foreground: #9AA8D6;
+  --border: rgba(141, 184, 255, 0.2);
+  --ring: #8DB8FF;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: #050B1F;
+    color: #FFFFFF;
+  }
+  body {
+    @apply bg-[#050B1F] text-white font-sans antialiased;
+  }
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+  code, pre, kbd, .font-mono {
+    font-family: var(--font-mono);
+  }
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid #8DB8FF;
+    outline-offset: 2px;
+  }
+}
+
+/* Initial hidden states ONLY when JS + GSAP loaded and reduced-motion is off */
+@media (prefers-reduced-motion: no-preference) {
+  html.js [data-reveal],
+  html.js [data-hero-item] {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Technical dashed grid rules */
+.border-dash-dark {
+  border-color: rgba(141, 184, 255, 0.22);
+  border-style: dashed;
+}
+
+.border-dash-light {
+  border-color: rgba(11, 31, 92, 0.16);
+  border-style: dashed;
+}
+
+.border-dash-cobalt {
+  border-color: rgba(213, 225, 255, 0.28);
+  border-style: dashed;
+}
+
+/* A6 — Flat hover interactions (transform & color only, zero gradients/diffuse shadows) */
+.step-card-hover {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.step-card-hover:hover {
+  transform: translateX(6px);
+  border-color: #2450E6;
+  box-shadow: -4px 0 0 #2450E6;
+}
+
+.pkg-card-hover {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease;
+}
+.pkg-card-hover:hover {
+  transform: translateY(-6px);
+  border-color: #8DB8FF;
+}
+
+.btn-lift {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+.btn-lift:hover {
+  transform: translateY(-2px);
+}
+
+.btn-outline-invert {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+.btn-outline-invert:hover {
+  transform: translateY(-2px);
+  background-color: #FFFFFF;
+  color: #050B1F;
+  border-color: #FFFFFF;
+}
+
+.footer-link-slide {
+  transition: padding-left 0.2s ease, color 0.2s ease;
+}
+.footer-link-slide:hover {
+  padding-left: 8px;
+}
+
+/* A10 — Accordion grid-rows transition */
+.accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.accordion-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+.accordion-panel > div {
+  overflow: hidden;
+}
